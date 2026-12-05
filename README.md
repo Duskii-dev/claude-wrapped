@@ -14,7 +14,7 @@ sessions, words, night owl hours, top projects, streaks, records, trophies and a
 ### Option 1: plugin (Claude Code)
 
 ```
-/plugin marketplace add gokux5416-collab/claude-wrapped
+/plugin marketplace add Duskii-dev/claude-wrapped
 /plugin install year-wrapped@year-wrapped
 ```
 
@@ -26,7 +26,7 @@ and gives you the link, which you can then share from the artifact's page. Elsew
 ### Option 2: clone and ask
 
 ```
-git clone https://github.com/gokux5416-collab/claude-wrapped
+git clone https://github.com/Duskii-dev/claude-wrapped
 cd claude-wrapped
 claude
 ```
