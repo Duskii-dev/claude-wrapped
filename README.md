@@ -20,6 +20,9 @@ sessions, words, night owl hours, top projects, streaks, records, trophies and a
 
 Then ask: **"make my Claude Wrapped"** (or run `/year-wrapped:wrapped`).
 
+In an app that can publish **Claude artifacts** (the Claude desktop app, for example), Claude publishes your Wrapped as a private artifact
+and gives you the link, which you can then share from the artifact's page. Elsewhere you get the local HTML file.
+
 ### Option 2: clone and ask
 
 ```

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Claude Wrapped</title>
 <style>
   :root { --muted:rgba(255,255,255,.74); }
@@ -93,7 +93,9 @@
   #panel.open { display:flex; }
   #panel h3 { font-size:4cqw; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:1.2cqh; }
   #panel .opts { display:flex; flex-wrap:wrap; gap:2cqw; }
-  #panel button { font:inherit; font-size:4cqw; font-weight:700; padding:2.4cqw 4.4cqw; border-radius:99px; border:2px solid rgba(255,255,255,.3);
+  #modal { position:absolute; inset:0; z-index:30; background:rgba(8,8,14,.96); padding:12cqw 8cqw 8cqw; display:none; flex-direction:column; gap:3cqh; overflow:auto; cursor:default; }
+  #modal.open { display:flex; } #modal img { width:100%; border-radius:3cqw; } #modal p { font-size:3.8cqw; color:var(--muted); }
+  #panel button, #modal button { font:inherit; font-size:4cqw; font-weight:700; padding:2.4cqw 4.4cqw; border-radius:99px; border:2px solid rgba(255,255,255,.3);
     background:transparent; color:#fff; cursor:pointer; }
   #panel button.on { background:#fff; color:#111; border-color:#fff; }
   #panel label { font-size:4.2cqw; display:flex; gap:2.4cqw; align-items:center; }
@@ -424,14 +426,14 @@ panel.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.grp) { st[b.dataset.grp] = b.dataset.grp === "theme" ? b.dataset.key : +b.dataset.key; save(); render(); drawPanel(); els[cur].classList.add("active"); }
   else if (b.dataset.act === "close") openPanel(false);
-  else if (b.dataset.act === "save") savePNG(cur);
-  else if (b.dataset.act === "saveall") (async () => { for (let i = 0; i < slides.length; i++) { await savePNG(i); await new Promise(r => setTimeout(r, 350)); } })();
+  else if (b.dataset.act === "save") exportSlides([cur]);
+  else if (b.dataset.act === "saveall") exportSlides(slides.map((_, i) => i));
 });
 panel.addEventListener("change", e => { if (e.target.id === "hide") { st.hide = e.target.checked; save(); render(); els[cur].classList.add("active"); } });
 $("#gear").addEventListener("click", e => { e.stopPropagation(); openPanel(!panel.classList.contains("open")); });
 
 // ---------- PNG export: serialize the real slide into an SVG <foreignObject> and rasterize it ----------
-async function savePNG(i) {
+async function renderPNG(i) {
   const W = 1080, H = 1920, box = document.createElement("div");
   box.className = "export"; box.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
   box.style.cssText = `width:${W}px;height:${H}px;container-type:size;position:relative`;
@@ -442,18 +444,43 @@ async function savePNG(i) {
   const img = new Image();
   await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error("render failed")); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
   const c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d").drawImage(img, 0, 0);
-  const blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("browser blocked export")), "image/png"))
-    .catch(err => { alert("Could not export a PNG in this browser (" + err.message + "). Try Chrome, Edge or Firefox, or take a screenshot."); return null; });
-  if (!blob) return;
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `claude-wrapped-${S.year}-${String(i + 1).padStart(2, "0")}-${slides[i].id}.png`; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("browser blocked export")), "image/png"));
 }
+
+// A Claude artifact runs in a sandbox that blocks <a download>: use its "downloads" capability when present,
+// and always show the cards so they can be saved by press-and-hold / right-click.
+async function exportSlides(idx) {
+  const files = [];
+  try { for (const i of idx) files.push({ blob: await renderPNG(i), name: `claude-wrapped-${S.year}-${String(i + 1).padStart(2, "0")}-${slides[i].id}.png` }); }
+  catch (err) { return showModal(`<p>Could not render a PNG in this browser (${esc(err.message)}). Try Chrome, Edge or Firefox, or take a screenshot.</p>`); }
+  const dl = window.claude ? await claude.use("downloads").catch(() => null) : null;
+  for (const f of files) {
+    f.url = URL.createObjectURL(f.blob);
+    try {
+      if (dl) await dl.save({ filename: f.name, data: f.blob });
+      else { const a = document.createElement("a"); a.href = f.url; a.download = f.name; a.click(); }
+    } catch (e) {}
+    await new Promise(r => setTimeout(r, 250));
+  }
+  showModal("<p>Your cards are ready. If a download did not start, press and hold (or right-click) a card to save it.</p>" + files.map(f => `<img src="${f.url}" alt="">`).join(""));
+}
+const modalEl = document.createElement("div"); modalEl.id = "modal"; frame.appendChild(modalEl);
+function showModal(inner) {
+  modalEl.innerHTML = inner + '<div><button data-act="mclose">Close</button></div>';
+  modalEl.classList.add("open"); paused = true; clearTimeout(timer); frame.classList.add("paused");
+}
+modalEl.addEventListener("click", e => {
+  e.stopPropagation();
+  if (!e.target.closest("[data-act=mclose]")) return;
+  modalEl.classList.remove("open");
+  if (!panel.classList.contains("open")) { paused = false; frame.classList.remove("paused"); go(cur); }
+});
 
 // ---------- navigation ----------
 frame.addEventListener("click", e => {
   const act = e.target.closest("[data-act]")?.dataset.act;
   if (act === "replay") return go(0);
-  if (act === "save") return savePNG(cur);
+  if (act === "save") return exportSlides([cur]);
   if (panel.classList.contains("open")) return;
   go((e.clientX - frame.getBoundingClientRect().left) / frame.clientWidth < .3 ? cur - 1 : cur + 1);
 });

@@ -32,13 +32,19 @@ Python script (`wrapped.py`, standard library only) does all the work locally.
    ```
 
    Useful flags: `--no-code` (skip Claude Code history), `--code-dir <dir>`, `--out <file.html>`, `--no-open`.
-   Add `--demo` only if the user wants a preview with fake data.
-4. **Report.** Give the output path (`claude-wrapped-<year>.html`) and a 2-3 line teaser using what the script printed.
-   The script opens the page in the default browser. Tell the user:
+   Add `--demo` only if the user wants a preview with fake data. Add `--no-open` when you will publish an artifact (step 4).
+4. **Publish it as an artifact when you can.** If you have a tool that publishes Claude artifacts (the `claude-artifacts`
+   server's `publish_files`, or `publish_version`), publish the generated `claude-wrapped-<year>.html` as `index.html`
+   with title `Claude Wrapped <year>`. It starts private to the user. If `declare_capabilities` is available, then declare
+   `{downloads: true}` so PNG export works inside the artifact sandbox. Give the user the artifact link, and tell them they
+   can share it from the artifact's page. If you have no artifact tool, skip this: the local file is the deliverable and
+   the script opens it in the default browser.
+5. **Report.** Give the artifact link (or the output path `claude-wrapped-<year>.html`) and a 2-3 line teaser using what
+   the script printed. Tell the user:
    - tap right/left or use arrow keys to move through the slides;
    - the gear button (top right) changes theme, roast level (gentle / spicy / savage) and pace (relaxed / slow / manual),
      hides project and chat names, and saves slides as PNG for sharing.
-5. **If it fails:**
+6. **If it fails:**
    - "No messages found": wrong year (`--year`), history cleaned up, or Claude config elsewhere (`--code-dir`, or set
      `CLAUDE_CONFIG_DIR`).
    - Chat export not read: pass the `.zip` itself or the folder holding `conversations.json`.

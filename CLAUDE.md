@@ -7,7 +7,8 @@ If the user asks for their **wrapped**, **Claude Wrapped**, **year in review** o
 python wrapped.py --year <YEAR> [--chats "<export.zip>"]
 ```
 
-(`python3` / `py -3` if `python` is missing). Never read the user's transcripts or chat export yourself and never upload
+(`python3` / `py -3` if `python` is missing). If you can publish Claude artifacts, publish the resulting HTML as an artifact
+(see step 4 of the skill) and give the user the link. Never read the user's transcripts or chat export yourself and never upload
 anything: `wrapped.py` aggregates locally and keeps no message text.
 
 ## Working on this repo
