@@ -1,0 +1,14 @@
+{
+  "name": "year-wrapped",
+  "version": "1.0.0",
+  "description": "Your year with Claude, Spotify-Wrapped style. Builds a swipeable story from your Claude Code history and claude.ai export. 100% local.",
+  "author": {
+    "name": "gokux5416-collab",
+    "url": "https://github.com/gokux5416-collab"
+  },
+  "homepage": "https://github.com/gokux5416-collab/claude-wrapped",
+  "repository": "https://github.com/gokux5416-collab/claude-wrapped",
+  "license": "MIT",
+  "keywords": ["wrapped", "year-in-review", "stats", "claude-code"]
+}
+

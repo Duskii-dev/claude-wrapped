@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "year-wrapped",
+  "description": "Your year with Claude, Spotify-Wrapped style.",
+  "owner": {
+    "name": "gokux5416-collab",
+    "url": "https://github.com/gokux5416-collab"
+  },
+  "plugins": [
+    {
+      "name": "year-wrapped",
+      "description": "Builds a swipeable Wrapped story from your Claude Code history and claude.ai export. 100% local.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
+
